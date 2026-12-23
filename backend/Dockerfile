@@ -1,31 +1,22 @@
-FROM node:24-alpine3.22 
+FROM node:24-alpine3.22
 
-# create user
+# Create non-root user and group
 RUN addgroup -S app && adduser -S app -G app
 
 WORKDIR /app
 
-# copy package files
+# Copy package files and install dependencies
 COPY --chown=app:app package*.json ./
+RUN npm ci --legacy-peer-deps
 
-# install deps
-RUN npm install
-RUN npm install -g --froce nodemon 
-
-# copy source
+# Copy application source
 COPY --chown=app:app . .
 
-# permissions
-RUN chown -R app:app /app
-
-# env
-
-
-# non-root user 
+# Switch to non-root user
 USER app
 
-# port
+# Expose backend port
 EXPOSE 3001
 
-# start app
-CMD ["nodemon", "index"]
+# Start app (uses "dev": "nodemon index.js" from your updated package.json)
+CMD ["npm", "run", "dev"]
